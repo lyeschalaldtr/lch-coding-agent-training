@@ -7,6 +7,8 @@ description: Read, pick, update, and close work items in the GitHub Project for 
 
 Use the GitHub MCP tools for board operations; never modify the board through a hand-made API call. The `project-management.instructions.md` file defines the local lifecycle rules.
 
+Exception under Claude Code: use the GitHub CLI `gh` instead of the MCP tools (`gh issue`, `gh pr`, `gh project item-add`/`item-edit`, and `gh api` for sub-issues and read-back). The rest of this procedure applies unchanged.
+
 ## Pick a task
 
 1. Read the issue and its parent. Check its acceptance criteria, comments, and current project status.
