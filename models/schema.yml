@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: bronze_fr_2025_01
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: date_vente
+        data_type: varchar
+      - name: code_produit
+        data_type: varchar
+      - name: libelle
+        data_type: varchar
+      - name: quantite
+        data_type: varchar
+      - name: prix_unitaire
+        data_type: varchar
+      - name: montant_ht
+        data_type: varchar
+      - name: client
+        data_type: varchar
+      - name: source_filename
+        data_type: varchar
