@@ -12,18 +12,32 @@ models:
     columns:
       - name: distributor_product_code
         data_type: varchar
+        data_tests:
+          - not_null
       - name: product_label
         data_type: varchar
       - name: transaction_type
         data_type: varchar
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["SALE", "RET"]
       - name: source_filename
         data_type: varchar
-      - name: sale_date
-        data_type: date
+        data_tests:
+          - not_null
       - name: quantity
         data_type: number(38, 0)
+        data_tests:
+          - not_null
       - name: amount_local
         data_type: number(18, 2)
+        data_tests:
+          - not_null
+      - name: sale_date
+        data_type: date
+        data_tests:
+          - not_null
 
   - name: silver_us_control
     description: Declared US file totals, one row per JSON control file.
@@ -34,10 +48,17 @@ models:
     columns:
       - name: source_filename
         data_type: varchar
+        data_tests:
+          - not_null
+          - unique
       - name: declared_bottles
         data_type: number(38, 0)
+        data_tests:
+          - not_null
       - name: declared_amount_local
         data_type: number(18, 2)
+        data_tests:
+          - not_null
 
 unit_tests:
   - name: silver_us_sales_keeps_ret_type_and_positive_values
