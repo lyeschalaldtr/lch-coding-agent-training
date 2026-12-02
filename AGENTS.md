@@ -13,6 +13,7 @@ Run these commands from the repository root in PowerShell. Use the repository vi
 - Parse the dbt project: `.\.venv\Scripts\dbt.exe parse`
 - Run dbt tests: `.\.venv\Scripts\dbt.exe test`
 - Lint SQL with SQLFluff: `.\.venv\Scripts\sqlfluff.exe lint`
+- Enable the Git pre-commit hook in this clone: `git config core.hooksPath .githooks`
 
 ## LESSONS
 

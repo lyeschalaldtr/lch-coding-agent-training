@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+repo_root=$(git rev-parse --show-toplevel)
+dbt_exe="$repo_root/.venv/Scripts/dbt.exe"
+
+if [ ! -f "$dbt_exe" ]; then
+    echo "dbt executable not found: $dbt_exe" >&2
+    exit 1
+fi
+
+"$dbt_exe" test --project-dir "$repo_root"
