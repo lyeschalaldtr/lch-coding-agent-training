@@ -1,0 +1,127 @@
+version: 2
+
+models:
+  - name: silver_fr_sales
+    description: France sales transactions parsed from bronze; the TOTAL footer is excluded.
+    config:
+      schema: silver
+      contract:
+        enforced: true
+    columns:
+      - name: sale_date
+        data_type: date
+        data_tests:
+          - not_null
+      - name: distributor_product_code
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: product_label
+        data_type: varchar
+      - name: bottles
+        data_type: number(38, 0)
+        data_tests:
+          - not_null
+      - name: unit_price_local
+        data_type: number(18, 2)
+      - name: net_amount_local
+        data_type: number(18, 2)
+        data_tests:
+          - not_null
+      - name: customer_name
+        data_type: varchar
+      - name: source_filename
+        data_type: varchar
+        data_tests:
+          - not_null
+
+  - name: silver_fr_control
+    description: Declared France file totals, read from the TOTAL footer of each file.
+    config:
+      schema: silver
+      contract:
+        enforced: true
+    columns:
+      - name: source_filename
+        data_type: varchar
+        data_tests:
+          - not_null
+          - unique
+      - name: declared_bottles
+        data_type: number(38, 0)
+        data_tests:
+          - not_null
+      - name: declared_amount_local
+        data_type: number(18, 2)
+        data_tests:
+          - not_null
+
+unit_tests:
+  - name: silver_fr_control_reads_total_footer
+    description: "#34: the TOTAL line declares 2 701 bottles and 72 452,30 EUR."
+    model: silver_fr_control
+    given:
+      - input: ref('bronze_fr_sales')
+        format: dict
+        rows:
+          - {date_vente: "01/01/2025", code_produit: "RHU-02", libelle: "Rhum 70 cl", quantite: "8", prix_unitaire: "22,90", montant_ht: "183,20", client: "Comptoir", source_filename: "ventes_2025-01_v1.csv"}
+          - {date_vente: "TOTAL", code_produit: null, libelle: null, quantite: "2701", prix_unitaire: null, montant_ht: "72 452,30", client: null, source_filename: "ventes_2025-01_v1.csv"}
+    expect:
+      format: dict
+      rows:
+        - {declared_bottles: 2701, declared_amount_local: 72452.30, source_filename: "ventes_2025-01_v1.csv"}
+
+  - name: silver_fr_sales_excludes_total_and_parses_dates
+    description: "#34: a TOTAL footer is not a sale; dd/MM/yyyy dates are parsed."
+    model: silver_fr_sales
+    given:
+      - input: ref('bronze_fr_sales')
+        format: dict
+        rows:
+          - {date_vente: "01/01/2025", code_produit: "RHU-02", libelle: "Rhum 70 cl", quantite: "8", prix_unitaire: "22,90", montant_ht: "183,20", client: "Comptoir", source_filename: "ventes_2025-01_v1.csv"}
+          - {date_vente: "TOTAL", code_produit: null, libelle: null, quantite: "2701", prix_unitaire: null, montant_ht: "72 452,30", client: null, source_filename: "ventes_2025-01_v1.csv"}
+    expect:
+      format: dict
+      rows:
+        - {sale_date: "2025-01-01", distributor_product_code: "RHU-02", product_label: "Rhum 70 cl", bottles: 8, unit_price_local: 22.90, net_amount_local: 183.20, customer_name: "Comptoir", source_filename: "ventes_2025-01_v1.csv"}
+
+  - name: silver_fr_sales_keeps_negative_values
+    description: "#34: quantite = -3 and montant_ht = -119,70 keep their sign."
+    model: silver_fr_sales
+    given:
+      - input: ref('bronze_fr_sales')
+        format: dict
+        rows:
+          - {date_vente: "01/01/2025", code_produit: "WHI-12L", libelle: "Whisky 1 L", quantite: "-3", prix_unitaire: "39,90", montant_ht: "-119,70", client: "Sémaphore", source_filename: "ventes_2025-01_v1.csv"}
+    expect:
+      format: dict
+      rows:
+        - {sale_date: "2025-01-01", distributor_product_code: "WHI-12L", product_label: "Whisky 1 L", bottles: -3, unit_price_local: 39.90, net_amount_local: -119.70, customer_name: "Sémaphore", source_filename: "ventes_2025-01_v1.csv"}
+
+  - name: silver_fr_sales_parses_grouped_amounts
+    description: "#34: 1 200,60 is read as 1200.60."
+    model: silver_fr_sales
+    given:
+      - input: ref('bronze_fr_sales')
+        format: dict
+        rows:
+          - {date_vente: "11/01/2025", code_produit: "WHI-18", libelle: "Whisky 18 ans", quantite: "23", prix_unitaire: "52,20", montant_ht: "1 200,60", client: "Bistrot", source_filename: "ventes_2025-01_v1.csv"}
+    expect:
+      format: dict
+      rows:
+        - {sale_date: "2025-01-11", distributor_product_code: "WHI-18", product_label: "Whisky 18 ans", bottles: 23, unit_price_local: 52.20, net_amount_local: 1200.60, customer_name: "Bistrot", source_filename: "ventes_2025-01_v1.csv"}
+
+  - name: silver_fr_sales_keeps_identical_rows
+    description: "#34: two identical source rows remain two transactions."
+    model: silver_fr_sales
+    given:
+      - input: ref('bronze_fr_sales')
+        format: dict
+        rows:
+          - {date_vente: "02/05/2025", code_produit: "GIN-01", libelle: "Gin 70 cl", quantite: "6", prix_unitaire: "19,90", montant_ht: "119,40", client: "Cave", source_filename: "ventes_2025-05_v1.csv"}
+          - {date_vente: "02/05/2025", code_produit: "GIN-01", libelle: "Gin 70 cl", quantite: "6", prix_unitaire: "19,90", montant_ht: "119,40", client: "Cave", source_filename: "ventes_2025-05_v1.csv"}
+    expect:
+      format: dict
+      rows:
+        - {sale_date: "2025-05-02", distributor_product_code: "GIN-01", product_label: "Gin 70 cl", bottles: 6, unit_price_local: 19.90, net_amount_local: 119.40, customer_name: "Cave", source_filename: "ventes_2025-05_v1.csv"}
+        - {sale_date: "2025-05-02", distributor_product_code: "GIN-01", product_label: "Gin 70 cl", bottles: 6, unit_price_local: 19.90, net_amount_local: 119.40, customer_name: "Cave", source_filename: "ventes_2025-05_v1.csv"}
