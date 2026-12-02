@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "command": ".\\.venv\\Scripts\\python.exe .github/hooks/pre_tool_use_security.py",
+        "timeoutSec": 10
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "matcher": ".*(create|edit|write|patch|bash|powershell).*",
+        "command": ".\\.venv\\Scripts\\python.exe .github/hooks/dbt_post_tool_use.py",
+        "timeoutSec": 120
+      }
+    ]
+  }
+}
