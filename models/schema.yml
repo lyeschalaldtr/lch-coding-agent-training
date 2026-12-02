@@ -22,3 +22,168 @@ models:
         data_type: varchar
       - name: source_filename
         data_type: varchar
+  - name: bronze_fr_sales
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: date_vente
+        data_type: varchar
+      - name: code_produit
+        data_type: varchar
+      - name: libelle
+        data_type: varchar
+      - name: quantite
+        data_type: varchar
+      - name: prix_unitaire
+        data_type: varchar
+      - name: montant_ht
+        data_type: varchar
+      - name: client
+        data_type: varchar
+      - name: source_filename
+        data_type: varchar
+        data_tests:
+          - not_null
+  - name: bronze_uk_sales
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: invoice_line_id
+        data_type: varchar
+      - name: invoice_date
+        data_type: varchar
+      - name: product_code
+        data_type: varchar
+      - name: product_description
+        data_type: varchar
+      - name: case_quantity
+        data_type: varchar
+      - name: pack_size
+        data_type: varchar
+      - name: net_value_gbp
+        data_type: varchar
+      - name: source_filename
+        data_type: varchar
+        data_tests:
+          - not_null
+  - name: bronze_uk_control
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: total_bottles
+        data_type: varchar
+      - name: total_net_value_gbp
+        data_type: varchar
+      - name: source_filename
+        data_type: varchar
+        data_tests:
+          - not_null
+  - name: bronze_us_sales
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: txn_date
+        data_type: varchar
+      - name: item_number
+        data_type: varchar
+      - name: item_description
+        data_type: varchar
+      - name: transaction_type
+        data_type: varchar
+      - name: quantity
+        data_type: varchar
+      - name: ext_price_usd
+        data_type: varchar
+      - name: source_filename
+        data_type: varchar
+        data_tests:
+          - not_null
+  - name: bronze_us_control
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: bottles
+        data_type: varchar
+      - name: amount
+        data_type: varchar
+      - name: source_filename
+        data_type: varchar
+        data_tests:
+          - not_null
+  - name: bronze_ref_distributors
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: distributor_id
+        data_type: varchar
+      - name: distributor_name
+        data_type: varchar
+      - name: country
+        data_type: varchar
+      - name: currency
+        data_type: varchar
+      - name: source_filename
+        data_type: varchar
+        data_tests:
+          - not_null
+  - name: bronze_ref_distributor_sku_mapping
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: distributor_id
+        data_type: varchar
+      - name: distributor_product_code
+        data_type: varchar
+      - name: sku
+        data_type: varchar
+      - name: valid_from
+        data_type: varchar
+      - name: valid_to
+        data_type: varchar
+      - name: source_filename
+        data_type: varchar
+        data_tests:
+          - not_null
+  - name: bronze_ref_fx_monthly_rates
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: month
+        data_type: varchar
+      - name: currency
+        data_type: varchar
+      - name: rate_per_eur
+        data_type: varchar
+      - name: source_filename
+        data_type: varchar
+        data_tests:
+          - not_null
+  - name: bronze_ref_sku_master
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: sku
+        data_type: varchar
+      - name: brand
+        data_type: varchar
+      - name: category
+        data_type: varchar
+      - name: bottle_ml
+        data_type: varchar
+      - name: abv
+        data_type: varchar
+      - name: launch_date
+        data_type: varchar
+      - name: source_filename
+        data_type: varchar
+        data_tests:
+          - not_null
