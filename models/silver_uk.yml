@@ -10,22 +10,34 @@ models:
     columns:
       - name: invoice_line_id
         data_type: varchar
+        data_tests:
+          - not_null
       - name: distributor_product_code
         data_type: varchar
+        data_tests:
+          - not_null
       - name: product_label
         data_type: varchar
       - name: source_filename
         data_type: varchar
+        data_tests:
+          - not_null
       - name: sale_date
         data_type: date
+        data_tests:
+          - not_null
       - name: case_quantity
         data_type: number(38, 0)
       - name: pack_size
         data_type: number(38, 0)
       - name: bottles
         data_type: number(38, 0)
+        data_tests:
+          - not_null
       - name: net_amount_local
         data_type: number(18, 2)
+        data_tests:
+          - not_null
 
   - name: silver_uk_control
     description: Declared UK file totals, one row per control file.
@@ -36,10 +48,17 @@ models:
     columns:
       - name: source_filename
         data_type: varchar
+        data_tests:
+          - not_null
+          - unique
       - name: declared_bottles
         data_type: number(38, 0)
+        data_tests:
+          - not_null
       - name: declared_amount_local
         data_type: number(18, 2)
+        data_tests:
+          - not_null
 
 unit_tests:
   - name: silver_uk_sales_converts_cases_to_bottles

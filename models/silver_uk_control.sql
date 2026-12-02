@@ -1,6 +1,5 @@
 select
     source_filename,
-    null::number(38, 0) as declared_bottles,
-    null::number(18, 2) as declared_amount_local
+    total_bottles::number(38, 0) as declared_bottles,
+    total_net_value_gbp::number(18, 2) as declared_amount_local
 from {{ ref('bronze_uk_control') }}
-where false
