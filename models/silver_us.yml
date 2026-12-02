@@ -1,0 +1,116 @@
+version: 2
+
+models:
+  - name: silver_us_sales
+    description: >
+      US sales and return lines from bronze, all source rows kept. Quantity and amount keep
+      their positive source values; transaction_type (SALE or RET) carries the direction.
+    config:
+      schema: silver
+      contract:
+        enforced: true
+    columns:
+      - name: distributor_product_code
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: product_label
+        data_type: varchar
+      - name: transaction_type
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["SALE", "RET"]
+      - name: source_filename
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: quantity
+        data_type: number(38, 0)
+        data_tests:
+          - not_null
+      - name: amount_local
+        data_type: number(18, 2)
+        data_tests:
+          - not_null
+      - name: sale_date
+        data_type: date
+        data_tests:
+          - not_null
+
+  - name: silver_us_control
+    description: Declared US file totals, one row per JSON control file.
+    config:
+      schema: silver
+      contract:
+        enforced: true
+    columns:
+      - name: source_filename
+        data_type: varchar
+        data_tests:
+          - not_null
+          - unique
+      - name: declared_bottles
+        data_type: number(38, 0)
+        data_tests:
+          - not_null
+      - name: declared_amount_local
+        data_type: number(18, 2)
+        data_tests:
+          - not_null
+
+unit_tests:
+  - name: silver_us_sales_keeps_ret_type_and_positive_values
+    description: "#41: a RET line with Qty = 1 and $34.65 keeps its type and positive values."
+    model: silver_us_sales
+    given:
+      - input: ref('bronze_us_sales')
+        format: dict
+        rows:
+          - {txn_date: "01/01/2025", item_number: "720112", item_description: "AURORE RESERVE 12YR WHISKY 750ML", transaction_type: "RET", quantity: "1", ext_price_usd: "$34.65", source_filename: "SELLOUT_01_2025.csv"}
+    expect:
+      format: dict
+      rows:
+        - {distributor_product_code: "720112", product_label: "AURORE RESERVE 12YR WHISKY 750ML", transaction_type: "RET", source_filename: "SELLOUT_01_2025.csv", sale_date: "2025-01-01", quantity: 1, amount_local: 34.65}
+
+  - name: silver_us_sales_keeps_repeated_rows
+    description: "#41: repeated US lines are all kept, never deduplicated on equal columns."
+    model: silver_us_sales
+    given:
+      - input: ref('bronze_us_sales')
+        format: dict
+        rows:
+          - {txn_date: "02/05/2025", item_number: "710245", item_description: "AURORE ROSE GIN 750ML", transaction_type: "SALE", quantity: "29", ext_price_usd: "$634.81", source_filename: "SELLOUT_02_2025.csv"}
+          - {txn_date: "02/05/2025", item_number: "710245", item_description: "AURORE ROSE GIN 750ML", transaction_type: "SALE", quantity: "29", ext_price_usd: "$634.81", source_filename: "SELLOUT_02_2025.csv"}
+    expect:
+      format: dict
+      rows:
+        - {distributor_product_code: "710245", product_label: "AURORE ROSE GIN 750ML", transaction_type: "SALE", source_filename: "SELLOUT_02_2025.csv", sale_date: "2025-02-05", quantity: 29, amount_local: 634.81}
+        - {distributor_product_code: "710245", product_label: "AURORE ROSE GIN 750ML", transaction_type: "SALE", source_filename: "SELLOUT_02_2025.csv", sale_date: "2025-02-05", quantity: 29, amount_local: 634.81}
+
+  - name: silver_us_sales_parses_grouped_dollar_amounts
+    description: "#41: $1,074.15 is read as 1074.15; MM/DD/YYYY dates are parsed."
+    model: silver_us_sales
+    given:
+      - input: ref('bronze_us_sales')
+        format: dict
+        rows:
+          - {txn_date: "01/18/2026", item_number: "720112", item_description: "AURORE RESERVE 12YR WHISKY 750ML", transaction_type: "SALE", quantity: "31", ext_price_usd: "$1,074.15", source_filename: "SELLOUT_01_2026.csv"}
+    expect:
+      format: dict
+      rows:
+        - {distributor_product_code: "720112", product_label: "AURORE RESERVE 12YR WHISKY 750ML", transaction_type: "SALE", source_filename: "SELLOUT_01_2026.csv", sale_date: "2026-01-18", quantity: 31, amount_local: 1074.15}
+
+  - name: silver_us_control_reads_json_totals
+    description: "#41: SELLOUT_01_2025.ctl declares 3 086 bottles and 92 956,85 USD."
+    model: silver_us_control
+    given:
+      - input: ref('bronze_us_control')
+        format: dict
+        rows:
+          - {bottles: "3086", amount: "92956.85", source_filename: "SELLOUT_01_2025.ctl"}
+    expect:
+      format: dict
+      rows:
+        - {source_filename: "SELLOUT_01_2025.ctl", declared_bottles: 3086, declared_amount_local: 92956.85}
