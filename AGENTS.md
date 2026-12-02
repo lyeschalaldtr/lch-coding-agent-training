@@ -29,3 +29,4 @@ Run these commands from the repository root in PowerShell. Use the repository vi
 
 - 2026-12-02: dbt and SQLFluff are installed in `.venv` but are not on `PATH`; commands and hooks must invoke `.venv\Scripts\*.exe` explicitly.
 - 2026-12-02: Bronze models read staged files directly and contain no business rules; verify them with data tests and a functional check of row counts per file, columns, and `METADATA$FILENAME`. Start dbt unit tests at downstream models that consume bronze through `ref()`.
+- 2026-12-02: The pre-commit hook ran every dbt test, so it rejected the TDD commit that adds a red unit test alone. It now runs `dbt test --exclude test_type:unit`; unit tests run on every pull request instead. Never bypass the hook with `--no-verify`.
