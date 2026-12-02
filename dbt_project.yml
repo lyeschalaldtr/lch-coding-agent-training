@@ -1,0 +1,30 @@
+name: de_lab
+version: 1.0.0
+config-version: 2
+profile: de_lab
+
+model-paths:
+  - models
+seed-paths:
+  - data/landing/dist_fr
+test-paths:
+  - tests
+target-path: target
+clean-targets:
+  - target
+  - dbt_packages
+
+seeds:
+  de_lab:
+    +delimiter: ";"
+    +quote_columns: false
+    +column_types:
+      date_vente: varchar
+      code_produit: varchar
+      libelle: varchar
+      quantite: varchar
+      prix_unitaire: varchar
+      montant_ht: varchar
+      client: varchar
+    "ventes_2025-01_v1":
+      +alias: seed_fr_sales_2025_01_v1
