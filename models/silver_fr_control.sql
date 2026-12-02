@@ -1,6 +1,7 @@
+-- The last line of each France file is a TOTAL footer with the declared totals.
 select
-    null::number(38, 0) as declared_bottles,
-    null::number(18, 2) as declared_amount_local,
-    source_filename
+    source_filename,
+    quantite::number(38, 0) as declared_bottles,
+    {{ parse_fr_decimal('montant_ht') }} as declared_amount_local
 from {{ ref('bronze_fr_sales') }}
-where false
+where date_vente = 'TOTAL'

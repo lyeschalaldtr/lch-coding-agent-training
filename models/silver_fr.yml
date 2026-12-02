@@ -10,20 +10,30 @@ models:
     columns:
       - name: sale_date
         data_type: date
+        data_tests:
+          - not_null
       - name: distributor_product_code
         data_type: varchar
+        data_tests:
+          - not_null
       - name: product_label
         data_type: varchar
       - name: bottles
         data_type: number(38, 0)
+        data_tests:
+          - not_null
       - name: unit_price_local
         data_type: number(18, 2)
       - name: net_amount_local
         data_type: number(18, 2)
+        data_tests:
+          - not_null
       - name: customer_name
         data_type: varchar
       - name: source_filename
         data_type: varchar
+        data_tests:
+          - not_null
 
   - name: silver_fr_control
     description: Declared France file totals, read from the TOTAL footer of each file.
@@ -32,12 +42,19 @@ models:
       contract:
         enforced: true
     columns:
-      - name: declared_bottles
-        data_type: number(38, 0)
-      - name: declared_amount_local
-        data_type: number(18, 2)
       - name: source_filename
         data_type: varchar
+        data_tests:
+          - not_null
+          - unique
+      - name: declared_bottles
+        data_type: number(38, 0)
+        data_tests:
+          - not_null
+      - name: declared_amount_local
+        data_type: number(18, 2)
+        data_tests:
+          - not_null
 
 unit_tests:
   - name: silver_fr_control_reads_total_footer
