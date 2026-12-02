@@ -1,0 +1,78 @@
+version: 2
+
+models:
+  - name: silver_sales
+    description: >
+      Sales lines of all distributors in one shape, each resolved to the SKU whose
+      mapping is valid at the sale date (ADR 0002 conformed silver model).
+    config:
+      schema: silver
+      contract:
+        enforced: true
+    columns:
+      - name: distributor_id
+        data_type: varchar
+      - name: distributor_product_code
+        data_type: varchar
+      - name: sku
+        data_type: varchar
+      - name: source_filename
+        data_type: varchar
+      - name: sale_date
+        data_type: date
+      - name: bottles
+        data_type: number(38, 0)
+      - name: net_amount_local
+        data_type: number(18, 2)
+
+unit_tests:
+  - name: silver_sales_maps_code_valid_at_sale_date
+    description: "#36: FR GIN-01 is AUR-GIN-70 until 2026-01-31 and AUR-GIN-75 from 2026-02-01."
+    model: silver_sales
+    given:
+      - input: ref('silver_fr_sales')
+        format: dict
+        rows:
+          - {sale_date: "2026-01-31", distributor_product_code: "GIN-01", product_label: "Gin 70 cl", bottles: 5, unit_price_local: 20.00, net_amount_local: 100.00, customer_name: "Cave", source_filename: "ventes_2026-01_v1.csv"}
+          - {sale_date: "2026-02-10", distributor_product_code: "GIN-01", product_label: "Gin 75 cl", bottles: 3, unit_price_local: 21.00, net_amount_local: 63.00, customer_name: "Cave", source_filename: "ventes_2026-02_v1.csv"}
+      - input: ref('silver_uk_sales')
+        format: dict
+        rows: []
+      - input: ref('silver_us_sales')
+        format: dict
+        rows: []
+      - input: ref('silver_ref_distributor_sku_mapping')
+        format: dict
+        rows:
+          - {distributor_id: "FR", distributor_product_code: "GIN-01", sku: "AUR-GIN-70", source_filename: "distributor_sku_mapping.csv", valid_from: "2024-01-01", valid_to: "2026-01-31"}
+          - {distributor_id: "FR", distributor_product_code: "GIN-01", sku: "AUR-GIN-75", source_filename: "distributor_sku_mapping.csv", valid_from: "2026-02-01", valid_to: null}
+    expect:
+      format: dict
+      rows:
+        - {distributor_id: "FR", distributor_product_code: "GIN-01", sku: "AUR-GIN-70", source_filename: "ventes_2026-01_v1.csv", sale_date: "2026-01-31", bottles: 5, net_amount_local: 100.00}
+        - {distributor_id: "FR", distributor_product_code: "GIN-01", sku: "AUR-GIN-75", source_filename: "ventes_2026-02_v1.csv", sale_date: "2026-02-10", bottles: 3, net_amount_local: 63.00}
+
+  - name: silver_sales_new_mapping_not_applied_before_valid_from
+    description: "#36: US 710260 is valid from 2026-02-01; an earlier sale is not attached to it, a February sale is."
+    model: silver_sales
+    given:
+      - input: ref('silver_fr_sales')
+        format: dict
+        rows: []
+      - input: ref('silver_uk_sales')
+        format: dict
+        rows: []
+      - input: ref('silver_us_sales')
+        format: dict
+        rows:
+          - {distributor_product_code: "710260", product_label: "AURORE GIN 750ML", transaction_type: "SALE", source_filename: "SELLOUT_01_2026.csv", quantity: 4, amount_local: 80.00, sale_date: "2026-01-20"}
+          - {distributor_product_code: "710260", product_label: "AURORE GIN 750ML", transaction_type: "SALE", source_filename: "SELLOUT_02_2026.csv", quantity: 6, amount_local: 120.00, sale_date: "2026-02-01"}
+      - input: ref('silver_ref_distributor_sku_mapping')
+        format: dict
+        rows:
+          - {distributor_id: "US", distributor_product_code: "710260", sku: "AUR-GIN-75", source_filename: "distributor_sku_mapping.csv", valid_from: "2026-02-01", valid_to: null}
+    expect:
+      format: dict
+      rows:
+        - {distributor_id: "US", distributor_product_code: "710260", sku: null, source_filename: "SELLOUT_01_2026.csv", sale_date: "2026-01-20", bottles: 4, net_amount_local: 80.00}
+        - {distributor_id: "US", distributor_product_code: "710260", sku: "AUR-GIN-75", source_filename: "SELLOUT_02_2026.csv", sale_date: "2026-02-01", bottles: 6, net_amount_local: 120.00}
