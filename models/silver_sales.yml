@@ -12,18 +12,33 @@ models:
     columns:
       - name: distributor_id
         data_type: varchar
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["FR", "UK", "US"]
       - name: distributor_product_code
         data_type: varchar
+        data_tests:
+          - not_null
       - name: sku
         data_type: varchar
       - name: source_filename
         data_type: varchar
+        data_tests:
+          - not_null
       - name: sale_date
         data_type: date
+        data_tests:
+          - not_null
       - name: bottles
         data_type: number(38, 0)
+        data_tests:
+          - not_null
       - name: net_amount_local
         data_type: number(18, 2)
+        data_tests:
+          - not_null
 
 unit_tests:
   - name: silver_sales_maps_code_valid_at_sale_date
