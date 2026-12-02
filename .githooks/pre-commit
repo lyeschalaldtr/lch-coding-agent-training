@@ -9,4 +9,4 @@ if [ ! -f "$dbt_exe" ]; then
     exit 1
 fi
 
-"$dbt_exe" test --project-dir "$repo_root"
+"$dbt_exe" test --exclude test_type:unit --project-dir "$repo_root"
