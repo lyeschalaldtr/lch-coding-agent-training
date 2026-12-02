@@ -5,6 +5,15 @@
 - Do not change anything that does not have an item on the board.
 - Never take an architecture decision (loading, layering, materialization) without an ADR approved by me first.
 
+## Board
+
+- Tool: GitHub Projects.
+- Repository: `lyeschalaldtr/lch-coding-agent-training`.
+- Board: `de-lab` (project #12, owner `lyeschalaldtr`): https://github.com/users/lyeschalaldtr/projects/12
+- Hierarchy: an issue labelled `epic` contains child issues labelled `task`; this board does not use a Feature level.
+- States: To Do = `Todo`; In Progress = `In Progress`; Done = `Done`.
+- Closing reference: the task's final commit and pull request description use `Closes #<number>`.
+
 ## Commands
 
 Run these commands from the repository root in PowerShell. Use the repository virtual environment explicitly; do not rely on `PATH`.
