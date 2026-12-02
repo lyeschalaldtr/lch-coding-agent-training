@@ -1,0 +1,85 @@
+version: 2
+
+models:
+  - name: silver_uk_sales
+    description: UK sales lines from bronze, one row per invoice_line_id and file; bottles = cases x pack_size.
+    config:
+      schema: silver
+      contract:
+        enforced: true
+    columns:
+      - name: invoice_line_id
+        data_type: varchar
+      - name: distributor_product_code
+        data_type: varchar
+      - name: product_label
+        data_type: varchar
+      - name: source_filename
+        data_type: varchar
+      - name: sale_date
+        data_type: date
+      - name: case_quantity
+        data_type: number(38, 0)
+      - name: pack_size
+        data_type: number(38, 0)
+      - name: bottles
+        data_type: number(38, 0)
+      - name: net_amount_local
+        data_type: number(18, 2)
+
+  - name: silver_uk_control
+    description: Declared UK file totals, one row per control file.
+    config:
+      schema: silver
+      contract:
+        enforced: true
+    columns:
+      - name: source_filename
+        data_type: varchar
+      - name: declared_bottles
+        data_type: number(38, 0)
+      - name: declared_amount_local
+        data_type: number(18, 2)
+
+unit_tests:
+  - name: silver_uk_sales_converts_cases_to_bottles
+    description: "#45: NB-20418 with cases = -1, pack_size = 6, net_value_gbp = -136.74 is -6 bottles and -136.74 GBP."
+    model: silver_uk_sales
+    given:
+      - input: ref('bronze_uk_sales')
+        format: dict
+        rows:
+          - {invoice_line_id: "NB-2501-00003", invoice_date: "2025-01-01", product_code: "NB-20418", product_description: "Aurore Cask Aged Gin 70cl", case_quantity: "-1", pack_size: "6", net_value_gbp: "-136.74", source_filename: "sales_202501.csv"}
+    expect:
+      format: dict
+      rows:
+        - {invoice_line_id: "NB-2501-00003", distributor_product_code: "NB-20418", product_label: "Aurore Cask Aged Gin 70cl", source_filename: "sales_202501.csv", sale_date: "2025-01-01", case_quantity: -1, pack_size: 6, bottles: -6, net_amount_local: -136.74}
+
+  - name: silver_uk_sales_removes_repeated_invoice_line_only
+    description: "#45: only a repeated invoice_line_id is removed; identical values under another id are kept."
+    model: silver_uk_sales
+    given:
+      - input: ref('bronze_uk_sales')
+        format: dict
+        rows:
+          - {invoice_line_id: "NB-2501-00013", invoice_date: "2025-01-02", product_code: "NB-30121", product_description: "Whisky 1L", case_quantity: "3", pack_size: "6", net_value_gbp: "617.58", source_filename: "sales_202501.csv"}
+          - {invoice_line_id: "NB-2501-00013", invoice_date: "2025-01-02", product_code: "NB-30121", product_description: "Whisky 1L", case_quantity: "3", pack_size: "6", net_value_gbp: "617.58", source_filename: "sales_202501.csv"}
+          - {invoice_line_id: "NB-2501-00014", invoice_date: "2025-01-02", product_code: "NB-30121", product_description: "Whisky 1L", case_quantity: "3", pack_size: "6", net_value_gbp: "617.58", source_filename: "sales_202501.csv"}
+    expect:
+      format: dict
+      rows:
+        - {invoice_line_id: "NB-2501-00013", distributor_product_code: "NB-30121", product_label: "Whisky 1L", source_filename: "sales_202501.csv", sale_date: "2025-01-02", case_quantity: 3, pack_size: 6, bottles: 18, net_amount_local: 617.58}
+        - {invoice_line_id: "NB-2501-00014", distributor_product_code: "NB-30121", product_label: "Whisky 1L", source_filename: "sales_202501.csv", sale_date: "2025-01-02", case_quantity: 3, pack_size: 6, bottles: 18, net_amount_local: 617.58}
+
+  - name: silver_uk_control_reads_declared_totals
+    description: "#45: control_202501.csv declares 11 058 bottles and 228 647,04 GBP."
+    model: silver_uk_control
+    given:
+      - input: ref('bronze_uk_control')
+        format: dict
+        rows:
+          - {total_bottles: "11058", total_net_value_gbp: "228647.04", source_filename: "control_202501.csv"}
+    expect:
+      format: dict
+      rows:
+        - {source_filename: "control_202501.csv", declared_bottles: 11058, declared_amount_local: 228647.04}
