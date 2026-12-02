@@ -20,6 +20,7 @@ Run these commands from the repository root in PowerShell. Use the repository vi
 
 - Install the SQLFluff dbt templater: `.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt`
 - Parse the dbt project: `.\.venv\Scripts\dbt.exe parse`
+- Run dbt unit tests: `.\.venv\Scripts\dbt.exe test --resource-type unit_test`
 - Run dbt tests: `.\.venv\Scripts\dbt.exe test`
 - Lint SQL with SQLFluff: `.\.venv\Scripts\sqlfluff.exe lint`
 
